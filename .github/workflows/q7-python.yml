@@ -1,0 +1,37 @@
+name: Python
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Check
+        run: python -m py_compile src/main.py
+
+      - name: Test
+        run: pytest
+
+      - name: Docker build
+        run: docker build -t app .
+
+      - name: Docker run
+        run: docker run -d -p 8080:8080 app
+
+      - name: Check
+        run: curl -f --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/healthy

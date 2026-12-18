@@ -1,5 +1,14 @@
 name: Python
 
+on:
+  push:
+    branches:
+      - "feature/**"
+    paths:
+      - "python/src/**"
+      - "python/Dockerfile"
+      - "python/.dockerignore"
+      - "python/requirements*.txt"
 
 jobs:
   build:
@@ -15,7 +24,10 @@ jobs:
           python-version: "3.13"
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt pytest
 
       - name: Check
         run: python -m py_compile src/main.py
+
+      - name: Test
+        run: pytest
